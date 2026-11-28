@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountDeletionError, buildPasswordPayload, isDemoProfile, passwordProblem, profileError, profileInitials, validateProfilePhoto } from '../profile'
+import { accountDeletionError, buildPasswordPayload, isDemoProfile, passwordProblem, profileError, profileInitials, subscriptionTimeline, validateProfilePhoto } from '../profile'
 
 describe('profile controls', () => {
   it('uses stable initials and recognizes the existing demo restriction', () => {
@@ -33,5 +33,12 @@ describe('profile controls', () => {
     expect(accountDeletionError(new Error('Cannot delete account while you are a member of a company.')).includes('keanggotaan')).toBe(true)
     expect(accountDeletionError(new Error('Cannot delete account while you own a company.')).includes('memiliki perusahaan')).toBe(true)
     expect(accountDeletionError(new Error('Service unavailable'))).toBe('Service unavailable')
+  })
+  it('computes remaining subscription days and percentage', () => {
+    const now = new Date('2026-01-11T00:00:00Z')
+    expect(subscriptionTimeline('2026-01-01T00:00:00Z', '2026-01-31T00:00:00Z', now)).toEqual({ totalDays: 30, remainingDays: 20, remainingPercent: 67, expired: false })
+    expect(subscriptionTimeline('2025-12-01T00:00:00Z', '2026-01-01T00:00:00Z', now)).toEqual({ totalDays: 31, remainingDays: 0, remainingPercent: 0, expired: true })
+    expect(subscriptionTimeline('2026-01-01T00:00:00Z', null, now)).toBeNull()
+    expect(subscriptionTimeline('2026-01-31T00:00:00Z', '2026-01-01T00:00:00Z', now)).toBeNull()
   })
 })

@@ -33,3 +33,13 @@ export function buildPasswordPayload(draft: PasswordDraft) {
   if (problem) throw new Error(problem)
   return { currentPassword: draft.currentPassword, newPassword: draft.newPassword }
 }
+export interface SubscriptionTimeline { totalDays: number; remainingDays: number; remainingPercent: number; expired: boolean }
+const DAY_MS = 24 * 60 * 60 * 1000
+export function subscriptionTimeline(startDate?: string | null, endDate?: string | null, now: Date = new Date()): SubscriptionTimeline | null {
+  if (!startDate || !endDate) return null
+  const start = new Date(startDate).getTime(), end = new Date(endDate).getTime()
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return null
+  const remainingMs = Math.max(0, end - now.getTime())
+  const remainingPercent = Math.min(100, Math.round((remainingMs / (end - start)) * 100))
+  return { totalDays: Math.ceil((end - start) / DAY_MS), remainingDays: Math.ceil(remainingMs / DAY_MS), remainingPercent, expired: remainingMs === 0 }
+}
