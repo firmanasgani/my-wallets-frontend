@@ -14,3 +14,9 @@ authStore.tryAutoLogin().finally(() => {
   app.use(router)
   app.mount('#app')
 })
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
+    console.warn('Moneytory Ledger service worker registration failed.', error)
+  })
+}
