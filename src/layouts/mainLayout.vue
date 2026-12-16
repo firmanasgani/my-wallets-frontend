@@ -80,6 +80,7 @@
           </div>
         </div>
       </header>
+      <PwaInstallBar />
       <AdBanner />
       <main id="main-content" ref="mainRef" class="shell-main" tabindex="-1">
         <div
@@ -110,6 +111,7 @@ import { isNavigationActive, personalNavigation } from '@/constants/navigation'
 import AppIcon from '@/components/common/AppIcon.vue'
 import { isDemoProfile } from '@/utils/profile'
 import AdBanner from '@/components/common/AdBanner.vue'
+import PwaInstallBar from '@/components/common/PwaInstallBar.vue'
 import WorkspaceSwitcher from '@/components/workspace/WorkspaceSwitcher.vue'
 import PersonalNav from '@/components/workspace/PersonalNav.vue'
 import BusinessNav from '@/components/workspace/BusinessNav.vue'

@@ -10,6 +10,8 @@
       </a>
     </header>
 
+    <PwaInstallBar />
+
     <main class="auth-main">
       <section class="auth-story" aria-labelledby="story-title">
         <span class="auth-eyebrow">CATAT RAPI. LANGKAH PASTI.</span>
@@ -162,6 +164,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import PwaInstallBar from '@/components/common/PwaInstallBar.vue'
 import '@/assets/auth.css'
 
 const authStore = useAuthStore()

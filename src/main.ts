@@ -3,8 +3,11 @@ import './assets/actions.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { useAuthStore } from './stores/auth'
+import { initializePwaInstall } from './composables/usePwaInstall'
 import App from './App.vue'
 import router from './router'
+
+if (import.meta.env.PROD) initializePwaInstall()
 
 const app = createApp(App)
 app.use(createPinia())
