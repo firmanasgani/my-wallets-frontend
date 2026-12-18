@@ -197,6 +197,7 @@
             <label v-for="m in subscriptionStore.paymentMethods" :key="m.code" class="flex items-center gap-3 cursor-pointer">
               <input type="radio" :checked="selectedMethodCode === m.code" @change="selectedMethodCode = m.code" />
               <span class="font-medium">{{ m.name }}</span>
+              <PaymentMethodIcon :src="m.icon_url" />
             </label>
           </div>
         </div>
@@ -276,6 +277,7 @@
           <label v-for="method in subscriptionStore.paymentMethods" :key="method.code">
             <input v-model="selectedMethodCode" type="radio" name="upgrade-payment-method" :value="method.code" />
             <span>{{ method.name }}</span>
+            <PaymentMethodIcon :src="method.icon_url" />
           </label>
         </fieldset>
         <footer>
@@ -310,6 +312,7 @@ import { getDurationDays, addDays } from '@/utils/subscriptionDuration'
 import { payWithSnap } from '@/utils/midtransSnap'
 import '@/assets/subscription-checkout.css'
 import PayfestCheckoutInstructions from '@/components/subscriptions/PayfestCheckoutInstructions.vue'
+import PaymentMethodIcon from '@/components/subscriptions/PaymentMethodIcon.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 
 const route = useRoute()

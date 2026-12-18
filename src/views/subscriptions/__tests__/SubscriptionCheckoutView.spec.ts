@@ -41,7 +41,10 @@ beforeEach(() => {
   vi.spyOn(store, 'fetchPaymentMethods').mockImplementation(async () => {
     store.paymentMethodsError = null
     store.paymentMethodsAvailable = true
-    store.paymentMethods = [{ code: 'bca_va', name: 'BCA Virtual Account', sort_order: 1 }]
+    store.paymentMethods = [
+      { code: 'bca_va', name: 'BCA Virtual Account', sort_order: 1, icon_url: 'https://storage.example/bca.png?signature=test' },
+      { code: 'qris', name: 'QRIS', sort_order: 2, icon_url: '' },
+    ]
   })
   vi.spyOn(store, 'initiateCheckout').mockResolvedValue({
     provider: 'payfest', order_id: 'order-1', status: 'PENDING', checkout: { va_number: '123456', bank: 'BCA' },
@@ -65,6 +68,12 @@ describe('subscription checkout', () => {
     await flushPromises()
     const dialog = wrapper.get('[role="dialog"]')
     expect(dialog.attributes('aria-label')).toBe('Pilih Metode Pembayaran')
+    expect(dialog.findAll('img')).toHaveLength(1)
+    expect(dialog.get('img').attributes('src')).toBe('https://storage.example/bca.png?signature=test')
+    await dialog.get('img').trigger('error')
+    expect(dialog.find('img').exists()).toBe(false)
+    expect(dialog.text()).toContain('BCA Virtual Account')
+    expect(dialog.text()).toContain('QRIS')
     expect(dialog.get('footer button').attributes('disabled')).toBeDefined()
     expect(store.initiateCheckout).not.toHaveBeenCalled()
     await dialog.get('input[name="upgrade-payment-method"]').setValue()
@@ -128,6 +137,7 @@ describe('subscription checkout', () => {
     mocks.route.query = { action: 'renew' }
     const wrapper = await renderCheckout()
     expect(wrapper.find('input[name="plan-family"]').exists()).toBe(false)
+    expect(wrapper.get('img').attributes('src')).toBe('https://storage.example/bca.png?signature=test')
     const pay = wrapper.findAll('button').find(button => button.text() === 'Bayar Sekarang')!
     await pay.trigger('click')
     await flushPromises()

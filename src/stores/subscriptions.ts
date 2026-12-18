@@ -10,6 +10,7 @@ export interface PaymentMethodOption {
   code: string
   name: string
   sort_order: number
+  icon_url?: string
 }
 
 // What POST /subscriptions/checkout and /subscriptions/resume-payment

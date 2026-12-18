@@ -184,6 +184,7 @@
                 >
                   <input type="radio" :checked="selectedMethodCode === m.code" @change="selectedMethodCode = m.code" class="h-4 w-4 accent-[#2E8B57]" />
                   <span class="text-sm font-medium text-slate-800 dark:text-slate-100">{{ m.name }}</span>
+                  <PaymentMethodIcon :src="m.icon_url" />
                 </label>
               </div>
             </div>
@@ -318,6 +319,7 @@ import type { PayfestCheckoutResult } from '@/stores/subscriptions'
 import { useAuthStore } from '@/stores/auth'
 import { payWithSnap } from '@/utils/midtransSnap'
 import PayfestCheckoutInstructions from '@/components/subscriptions/PayfestCheckoutInstructions.vue'
+import PaymentMethodIcon from '@/components/subscriptions/PaymentMethodIcon.vue'
 import AppDialog from '@/components/common/AppDialog.vue'
 
 const props = defineProps<{
