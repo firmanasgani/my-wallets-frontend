@@ -87,6 +87,9 @@
                 Hapus Logo
               </button>
             </div>
+            <DemoNotice v-if="demoBlocked" dismissible @dismiss="demoBlocked = false">
+              Upload logo tidak tersedia di akun demo.
+            </DemoNotice>
             <p v-if="logoErrorMsg" class="text-xs text-red-600 dark:text-red-400">{{ logoErrorMsg }}</p>
           </div>
           <RouterLink
@@ -166,7 +169,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
 import CompanyForm from '@/components/business/CompanyForm.vue'
+import DemoNotice from '@/components/common/DemoNotice.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import { isDemoProfile } from '@/utils/profile'
 import type { CompanyPayload } from '@/types/business'
 
 const businessStore = useBusinessStore()
@@ -178,6 +183,7 @@ const companyFormRef = ref<InstanceType<typeof CompanyForm> | null>(null)
 const logoInputRef = ref<HTMLInputElement | null>(null)
 const pendingLogoFile = ref<File | null>(null)
 const logoErrorMsg = ref('')
+const demoBlocked = ref(false)
 
 // Cache-bust key — berubah setiap kali logo di-upload/hapus agar browser tidak pakai cache lama
 const logoCacheBust = ref(Date.now())
@@ -226,6 +232,7 @@ const onLogoFileSelected = (event: Event) => {
 const cancelLogoSelection = () => {
   pendingLogoFile.value = null
   logoErrorMsg.value = ''
+  demoBlocked.value = false
   if (logoInputRef.value) logoInputRef.value.value = ''
 }
 
@@ -233,8 +240,8 @@ const handleUploadLogo = async () => {
   if (!pendingLogoFile.value) return
   logoErrorMsg.value = ''
 
-  if (useProfileEmail.value === 'demo@moneytory.id') {
-    logoErrorMsg.value = 'Akun Demo Tidak bisa digunakan untuk fitur upload logo.'
+  if (isDemoProfile(useProfileEmail.value)) {
+    demoBlocked.value = true
     return
   }
   try {

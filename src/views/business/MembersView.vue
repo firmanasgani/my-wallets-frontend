@@ -7,6 +7,9 @@
     <div v-if="successMsg" class="mb-4 rounded-md bg-green-50 dark:bg-green-900/30 p-4 border border-green-200 dark:border-green-800">
       <p class="text-sm font-medium text-green-800 dark:text-green-300">{{ successMsg }}</p>
     </div>
+    <DemoNotice v-if="demoBlocked" class="mb-4" dismissible @dismiss="demoBlocked = false">
+      Undangan anggota tidak tersedia di akun demo.
+    </DemoNotice>
     <div v-if="errorMsg" class="mb-4 rounded-md bg-red-50 dark:bg-red-900/30 p-4 border border-red-200 dark:border-red-800">
       <p class="text-sm font-medium text-red-800 dark:text-red-300">{{ errorMsg }}</p>
     </div>
@@ -119,6 +122,8 @@ import { useBusinessStore } from '@/stores/business'
 import { useAuthStore } from '@/stores/auth'
 import type { CompanyMember, CompanyMemberRole } from '@/types/business'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import DemoNotice from '@/components/common/DemoNotice.vue'
+import { isDemoProfile } from '@/utils/profile'
 import AppSelect from '@/components/common/AppSelect.vue'
 import ConfirmationModal from '@/components/common/ConfirmationModal.vue'
 
@@ -134,6 +139,7 @@ const authStore = useAuthStore()
 
 const successMsg = ref('')
 const errorMsg = ref('')
+const demoBlocked = ref(false)
 
 // --- Computed ---
 const myRole = computed<CompanyMemberRole | null>(() => {
@@ -200,9 +206,8 @@ const inviteError = ref('')
 const inviteForm = ref({ email: '', role: 'STAFF' as 'ADMIN' | 'CHECKER' | 'STAFF' | 'VIEWER' })
 
 function openInviteModal() {
-  const userEmail = authStore.currentUser?.email
-  if (userEmail === 'demo@moneytory.id') {
-    errorMsg.value = 'Akun Demo Tidak bisa digunakan untuk fitur invite member.'
+  if (isDemoProfile(authStore.currentUser?.email)) {
+    demoBlocked.value = true
     return
   }
   inviteForm.value = { email: '', role: 'STAFF' }

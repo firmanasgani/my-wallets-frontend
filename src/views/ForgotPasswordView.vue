@@ -128,6 +128,9 @@
 
           <!-- Form Step 1: Request OTP -->
           <form v-else-if="step === 1" @submit.prevent="handleForgotPassword" class="space-y-5">
+            <DemoNotice v-if="demoBlocked" dismissible @dismiss="demoBlocked = false">
+              Kata sandi akun demo tidak dapat direset.
+            </DemoNotice>
             <div
               v-if="errorMessage"
               class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 text-red-700 dark:text-red-300 p-4 text-sm rounded-r relative"
@@ -343,6 +346,8 @@
 </template>
 
 <script setup lang="ts">
+import DemoNotice from '@/components/common/DemoNotice.vue'
+import { isDemoProfile } from '@/utils/profile'
 import { ref, computed, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import apiClient from '@/services/apiService'
@@ -356,6 +361,7 @@ const resetToken = ref('')
 
 const isLoading = ref(false)
 const errorMessage = ref<string | null>(null)
+const demoBlocked = ref(false)
 const successMessage = ref<string | null>(null)
 
 // Timer state
@@ -392,13 +398,15 @@ onUnmounted(() => {
 })
 
 const handleForgotPassword = async () => {
+  demoBlocked.value = false
   if (!email.value.trim()) {
     errorMessage.value = 'Alamat email tidak boleh kosong.'
     return
   }
 
-  if(email.value.trim() == 'demo@moneytory.id'){
-    errorMessage.value = 'Akun Demo Tidak bisa digunakan untuk fitur lupa password.'
+  if (isDemoProfile(email.value)) {
+    errorMessage.value = null
+    demoBlocked.value = true
     return
   }
 

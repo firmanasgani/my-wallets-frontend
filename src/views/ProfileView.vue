@@ -5,7 +5,7 @@
     <div v-else-if="!user" class="profile-state" role="alert"><AppIcon name="help" /><h2>Profil belum dapat ditampilkan.</h2><p>{{ loadError || 'Informasi akun belum tersedia.' }}</p><button type="button" class="profile-button" @click="loadProfile">Coba lagi</button></div>
     <template v-else>
       <div v-if="loadError" class="profile-notice" role="alert"><AppIcon name="warning" /><p>{{ loadError }}</p><button type="button" class="profile-button" :disabled="busy" @click="loadProfile">Muat ulang profil</button></div>
-      <div v-if="isDemo" class="profile-notice" role="status"><AppIcon name="info" /><p>Akun demo menampilkan contoh profil. Perubahan foto, kata sandi, dan penghapusan akun tidak tersedia.</p></div>
+      <DemoNotice v-if="isDemo">Ini contoh profil. Perubahan foto, kata sandi, dan penghapusan akun tidak tersedia.</DemoNotice>
       <div class="profile-layout">
         <aside class="profile-identity"><span class="shell-overline">PROFIL MONEYTORY</span><ProfileAvatar :src="photoSource" :name="user.fullName" :username="user.username" :busy="!!photoAction" large /><h2>{{ user.fullName || user.username }}</h2><span class="profile-username">@{{ user.username }}</span><p>{{ user.email }}</p><span class="profile-plan-chip"><AppIcon name="credit" />{{ planName }}</span><div v-if="timeline" class="profile-tier-timeline" :class="{ 'is-warning': !timeline.expired && timeline.remainingDays <= 7, 'is-expired': timeline.expired }"><div class="profile-tier-timeline-head"><span>{{ timeline.expired ? 'Masa paket berakhir' : `${timeline.remainingDays} hari lagi` }}</span><strong>{{ timeline.remainingPercent }}%</strong></div><div class="profile-tier-bar" role="progressbar" :aria-valuenow="timeline.remainingPercent" aria-valuemin="0" aria-valuemax="100" :aria-label="`Sisa masa paket ${timeline.remainingPercent}%`"><span :style="{ width: `${timeline.remainingPercent}%` }"></span></div><p>{{ timeline.expired ? 'Berakhir pada' : 'Berakhir' }} {{ transactionDateLabel(user.activeSubscription?.endDate) }} · {{ timeline.remainingDays }} dari {{ timeline.totalDays }} hari tersisa</p></div><dl><div><dt>Bergabung sejak</dt><dd>{{ transactionDateLabel(user.createdAt) }}</dd></div><div><dt>Preferensi & langganan</dt><dd><RouterLink :to="{ name: 'settings' }">Kelola pengaturan<AppIcon name="arrow" /></RouterLink></dd></div></dl></aside>
         <div class="profile-workspace">
@@ -31,6 +31,7 @@ import AppIcon from '@/components/common/AppIcon.vue'
 import ConfirmationModal from '@/components/common/ConfirmationModal.vue'
 import ChangePasswordModal from '@/components/profile/ChangePasswordModal.vue'
 import ProfileAvatar from '@/components/profile/ProfileAvatar.vue'
+import DemoNotice from '@/components/common/DemoNotice.vue'
 import { accountDeletionError, isDemoProfile, profileError, subscriptionTimeline, validateProfilePhoto } from '@/utils/profile'
 import { settingsPlanName } from '@/utils/settings'
 import { transactionDateLabel } from '@/utils/transactionForm'
