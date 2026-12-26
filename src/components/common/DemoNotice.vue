@@ -1,6 +1,6 @@
 <template>
   <div class="demo-notice" role="status">
-    <span class="demo-notice-symbol"><AppIcon name="lock" /></span>
+    <span class="demo-notice-symbol"><AppIcon :name="icon" /></span>
     <div class="demo-notice-body">
       <span class="demo-notice-badge">Akun demo</span>
       <p><slot /></p>
@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'
 
-defineProps<{ dismissible?: boolean }>()
+withDefaults(defineProps<{ dismissible?: boolean; icon?: string }>(), { icon: 'lock' })
 defineEmits<{ dismiss: [] }>()
 </script>
 
@@ -88,6 +88,9 @@ defineEmits<{ dismiss: [] }>()
   width: 28px;
   height: 28px;
   margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   border-radius: 50%;
   color: var(--demo-accent);
   cursor: pointer;
